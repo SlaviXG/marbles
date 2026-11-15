@@ -12,6 +12,7 @@ import {
   PinchLatch,
   palmSpan,
 } from "./handArbiter";
+import { SpikeGuard } from "./spikeGuard";
 import { PinchGuard, nextPinch } from "./pinchGuard";
 import { AimPoint } from "./aimPoint";
 import { DepthZone, SizeTracker, depthFactor, handScale, type Zone } from "./depthZone";
@@ -254,6 +255,7 @@ class CameraPointer {
   private driving: "L" | "R" | null = null;
   // Carries the cursor's position across a handover so it does not jump.
   private handoff = new HandoffOffset();
+  private spike = new SpikeGuard(); // the driving hand's aim, see spikeGuard.ts
   // Camera frame width / height, so pose angles are measured in real
   // proportions rather than the stretched normalized ones.
   private aspect = 4 / 3;
@@ -382,6 +384,7 @@ class CameraPointer {
     this.pinchLatch.reset();
     this.driving = null;
     this.handoff.clear();
+    this.spike.reset();
     this.aim.L.reset();
     this.aim.R.reset();
     this.guard.L.reset();
@@ -815,12 +818,19 @@ class CameraPointer {
     // first resized for this hand's distance, about the point it aims at, so
     // leaning in or out never moves the cursor (see depthZone.ts). A cursor
     // that had gone starts again from the configured zone.
-    const fnx = this.fx.filter(1 - ha.x, t);
-    const fny = this.fy.filter(ha.y, t);
+    // A tracking spike (landmarks flung across the frame for a frame or two,
+    // most often mid-pinch) is held back before it reaches the filter. A new
+    // driver or a returning cursor starts the guard afresh.
+    if (handover || !pointerTarget.present) this.spike.reset();
+    const size = handScale(h.pts, this.aspect);
+    const ga = this.spike.update(ha.x, ha.y, size, this.aspect);
+    const fnx = this.fx.filter(1 - ga.x, t);
+    const fny = this.fy.filter(ga.y, t);
     // Always updated, even with the zone fixed: it also learns the reference
-    // size the thresholds are scaled against.
+    // size the thresholds are scaled against. Not on a frame held back as a
+    // possible spike: its hand size is as suspect as its position.
     if (!pointerTarget.present) this.depth.release();
-    this.depth.update(fnx, fny, handScale(h.pts, this.aspect), t, p.depthRef);
+    if (!this.spike.holding) this.depth.update(fnx, fny, size, t, p.depthRef);
     handDebug.zone = p.depthZone ? this.depth.zone : null;
     handDebug.depth.scale = this.depth.scale;
     handDebug.depth.ref = this.depth.ref;
@@ -855,6 +865,7 @@ class CameraPointer {
       this.record(msg, pose, hands, h.hand, motion, {
         pinchDist,
         handover,
+        spikeHeld: this.spike.holding,
         x,
         y,
         rawX: raw.x,
