@@ -1,5 +1,5 @@
 import { SpringValue, springForSettleMs, type Spring } from "./spring";
-import { queryMagnet, magnetPull, drainOffset, type MagnetProvider } from "./magnet";
+import { queryMagnet, magnetPull, targetWeight, drainOffset, type MagnetProvider } from "./magnet";
 import type { Action } from "./actions";
 
 // The cursor driver: hand state in, cursor + gestures out. It is the step
@@ -155,6 +155,7 @@ export class CursorDriver {
   private magnetRest = false; // offset has settled and the hand is still: skip the scan
   private lastFrameMs = NaN;
   private magnetPauseUntil = 0; // no assist until then (set when a pinch ends)
+  private magnetEase = NaN; // s: ease of the target last pulled toward, kept while it lets go
   private prevX = NaN; // smoothed position last frame, for pinch-drag travel
   private prevY = NaN;
   // Two-handed zoom state. pressLatch keeps the remaining pinched hand from
@@ -351,18 +352,22 @@ export class CursorDriver {
         let tgtY = 0;
         this.lockedId = null;
         if (m) {
-          const d = Math.hypot(sx.value - m.x, sy.value - m.y);
           const speed = Math.hypot(sx.velocity, sy.velocity);
           // magnetPull is a smoothstep ramp; reused to fade the pull out as
-          // speed rises from magnetSpeedFull toward magnetSpeedOff.
+          // speed rises from magnetSpeedFull toward magnetSpeedOff (a target
+          // may ask for its own, gentler fade).
           const w =
-            magnetPull(d, m.capture, m.lock) *
-            magnetPull(speed, p.magnetSpeedOff, p.magnetSpeedFull);
+            targetWeight(m, sx.value, sy.value) *
+            magnetPull(speed, m.speedOff ?? p.magnetSpeedOff, m.speedFull ?? p.magnetSpeedFull);
           if (w > 0.15) this.lockedId = m.id; // hysteresis only for a real grip
           tgtX = (m.x - sx.value) * w;
           tgtY = (m.y - sy.value) * w;
         }
-        const ease = 1 - Math.exp(-dt / p.magnetTau); // time-based, framerate-proof
+        // A target may ask for a slower ease; it is kept while the pull lets
+        // go too, so leaving a gentle target is as smooth as arriving.
+        if (m) this.magnetEase = m.tau ?? p.magnetTau;
+        const tau = Number.isFinite(this.magnetEase) ? this.magnetEase : p.magnetTau;
+        const ease = 1 - Math.exp(-dt / tau); // time-based, framerate-proof
         this.offX += (tgtX - this.offX) * ease;
         this.offY += (tgtY - this.offY) * ease;
         this.magnetRest = Math.hypot(tgtX - this.offX, tgtY - this.offY) < 0.1;
@@ -400,6 +405,7 @@ export class CursorDriver {
       this.offX = 0;
       this.offY = 0;
       this.lockedId = null;
+      this.magnetEase = NaN;
       this.magnetRest = false;
       this.lastRawX = NaN;
       this.lastRawY = NaN;

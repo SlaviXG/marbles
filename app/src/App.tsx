@@ -18,6 +18,7 @@ import { disableTabCapture, enableTabCapture } from "./state/screen";
 import VideoWindow from "./views/VideoWindow";
 import { useDisplay } from "./state/display";
 import { REDUCED_MOTION, useHud } from "./state/hud";
+import { installDomMagnet } from "./input/domMagnet";
 
 const BOOT_MS = 2300;
 
@@ -34,6 +35,8 @@ export default function App() {
   useVaultStream();
   useAgentPolling();
   usePresentations();
+  // The hand cursor leans gently onto buttons it rests beside.
+  useEffect(() => installDomMagnet(), []);
   const showing = useDisplay(s => !!s.display);
   const presenting = usePresentation(s => s.phase !== 'idle') || showing;
   const connected = useVault(s => s.connected);

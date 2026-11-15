@@ -120,7 +120,7 @@ export {
   type PanAction,
 } from "./actions";
 
-export { setMagnetProvider, type MagnetTarget, type MagnetProvider } from "./magnet";
+export { setMagnetProvider, addMagnetProvider, type MagnetTarget, type MagnetProvider } from "./magnet";
 
 export {
   loadParams,

@@ -17,6 +17,16 @@ export interface MagnetTarget {
   y: number;
   capture: number; // screen radius at which the pull begins (0 at the edge)
   lock: number; // inner screen radius within which the pull is total (dot on center)
+  // Optional: the provider's own pull weight (0..1). When set it replaces the
+  // capture -> lock ramp, for providers that model the field themselves.
+  weight?: number;
+  // Optional per-target speed fade (px/s), overriding the cursor's defaults:
+  // a gentler magnet can stop helping at a lower speed.
+  speedFull?: number;
+  speedOff?: number;
+  // Optional ease (s) for changes in this target's pull, overriding the
+  // cursor's magnetTau: a slower ease makes the pull glide in and out.
+  tau?: number;
 }
 
 // (x, y): raw cursor in viewport px. preferId: the node the cursor is currently
@@ -36,15 +46,38 @@ if ((import.meta as { hot?: { decline(): void } }).hot) {
   (import.meta as { hot?: { decline(): void } }).hot!.decline();
 }
 
+// The graph registers through setMagnetProvider (one slot); other surfaces add
+// their own with addMagnetProvider. Each frame the strongest target wins.
 let provider: MagnetProvider | null = null;
+const extra = new Set<MagnetProvider>();
 
 // One provider at a time (there is one graph). Register on mount, clear on unmount.
 export function setMagnetProvider(p: MagnetProvider | null): void {
   provider = p;
 }
 
+/** Add another field of targets; returns the function that removes it. */
+export function addMagnetProvider(p: MagnetProvider): () => void {
+  extra.add(p);
+  return () => { extra.delete(p); };
+}
+
+/** The pull a target asks for at cursor (x, y), before the speed fade. */
+export function targetWeight(m: MagnetTarget, x: number, y: number): number {
+  return m.weight ?? magnetPull(Math.hypot(x - m.x, y - m.y), m.capture, m.lock);
+}
+
 export function queryMagnet(x: number, y: number, preferId: string | null): MagnetTarget | null {
-  return provider ? provider(x, y, preferId) : null;
+  let best = provider ? provider(x, y, preferId) : null;
+  if (!extra.size) return best;
+  let bestWeight = best ? targetWeight(best, x, y) : 0;
+  for (const p of extra) {
+    const m = p(x, y, preferId);
+    if (!m) continue;
+    const w = targetWeight(m, x, y);
+    if (w > bestWeight) { best = m; bestWeight = w; }
+  }
+  return best;
 }
 
 // Pull weight at screen distance d: 0 outside `capture`, ramping smoothly to 1
