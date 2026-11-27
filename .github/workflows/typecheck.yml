@@ -23,5 +23,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - run: npm ci --prefer-offline --no-audit --no-fund
+      # Typechecking needs the packages' code and types, not their install
+      # scripts. Those fetch native binaries (onnxruntime-node downloads a CUDA
+      # build from GitHub, which now returns 404) and only slow or break CI.
+      - run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
       - run: npm run typecheck
