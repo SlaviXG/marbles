@@ -298,6 +298,8 @@ npm run scenarios -- --dry-run # Exercise the scenario harness with fake agents
 
 A frontend build does not bundle or deploy the Node server, Python runtime, or worker CLIs.
 
+`main` holds tested behaviour only. Untested features wait on their own branches; see [BRANCHES.md](BRANCHES.md) for what each one adds, its status and how to test it.
+
 ### Repository map
 
 ```text
