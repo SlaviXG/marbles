@@ -52,8 +52,11 @@ through #18: `codex/claude-coordinator`, `codex/gesture-fling-and-decks`,
 `codex/voice-hands-canvas-ui`, `pushkar-codex/agent-voting`,
 `pushkar-codex/coordinator-elevenlabs`, `pushkar-codex/elevenlabs-voice`,
 `pushkar-codex/voice-hand-ui-coordinator` and
-`pushkar-codex/wake-responsiveness`. Any of them can be restored from its last
-commit, which is still in `main`'s history.
+`pushkar-codex/wake-responsiveness`. Each of them can be restored from its last
+commit, which is still in `main`'s history, except
+`pushkar-codex/voice-hand-ui-coordinator`: its last commit, `f7b2d98`, was a
+merge later redone by `11cb30d`, so it is not in `main` and GitHub may
+eventually discard it.
 
 ## feature/spike-guard
 
