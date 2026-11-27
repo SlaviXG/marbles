@@ -23,6 +23,38 @@ To try a branch: `git switch <branch>`, then from `app/` run `npm run client`
 - Rebase onto `main` before testing, so the test covers what would be merged.
 - When a branch is merged or dropped, update this file.
 
+## Bringing back a feature that was moved off main
+
+`feature/close-gestures` and `extra-fun-feature` were branched from `main`
+just before their features were removed from it, so Git already counts them as
+merged: merging them back changes nothing. To restore one, revert its removal
+commit on a new branch and open a PR:
+
+| Feature | Removal commit to revert |
+| --- | --- |
+| Swish, hand-drop, pinch-and-fling | `bfe6f8b` |
+| Sling-ring portal | `ec4c99e` |
+
+```sh
+git switch -c restore-close-gestures main
+git revert bfe6f8b   # resolve any conflicts with later work, then test
+```
+
+`feature/spike-guard` and `feature/polite-magnet` carry new commits, so those
+two merge normally.
+
+## Clean-up, 2026-11-27
+
+All branches below were fully contained in `main` and were deleted; their open
+PRs (#10, #11, #14, #16, #17) were closed, since their work reached `main`
+through #18: `codex/claude-coordinator`, `codex/gesture-fling-and-decks`,
+`codex/rich-content-ui` (and `-2`, `-3`, `-4`), `codex/sling-ring-spiderman`,
+`codex/voice-hands-canvas-ui`, `pushkar-codex/agent-voting`,
+`pushkar-codex/coordinator-elevenlabs`, `pushkar-codex/elevenlabs-voice`,
+`pushkar-codex/voice-hand-ui-coordinator` and
+`pushkar-codex/wake-responsiveness`. Any of them can be restored from its last
+commit, which is still in `main`'s history.
+
 ## feature/spike-guard
 
 **Problem.** Holding a pinch with a still hand sometimes sent the cursor
