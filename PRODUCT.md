@@ -20,3 +20,11 @@ Keep the canvas as the only home surface. Make the next action explicit. Keep wo
 
 ## Accessibility & Inclusion
 Readable text, generous targets, visible focus, reduced motion, explicit open and close actions, responsive layouts, and status words alongside color. Voice and camera are opt-in. Use semantic landmarks and native form controls.
+
+## Future Direction
+Three ways to direct the team, with no typing: **pointing, speaking and lip reading.** Typing a research or engineering request is slow; speech is faster but fails in a noisy room, and it cannot be used where speaking aloud is not appropriate (a shared office, a call in progress).
+
+Lip reading (visual speech recognition) closes that gap with the camera that is already on for gestures. The face landmarker that judges head pose already tracks the lips. Planned in steps:
+- Silent commands first: a small vocabulary (yes, no, next, open, close, cancel, teammate names), read from the lips alone.
+- Then audio-visual recognition: lips and voice together, so speech still works over music, typing and other voices.
+- On device and opt-in like voice and camera today; no video stored.
