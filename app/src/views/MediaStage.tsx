@@ -3,7 +3,7 @@ import { useDisplay, type Display, type Video } from '../state/display';
 
 type Stage = Exclude<Display, Video>;
 import { useVault } from '../state/store';
-import { steady, registerActionHandler, PRIORITY } from '../input';
+import { steady, registerActionHandler, withinSurface, PRIORITY } from '../input';
 import { useDragScroll } from '../hooks/useDragScroll';
 import { useDragMove } from '../hooks/useDragMove';
 
@@ -50,12 +50,14 @@ export default function MediaStage() {
       else if (display.kind === 'images' && event.key === 'ArrowLeft') view.step(-1);
     };
     window.addEventListener('keydown', key);
-    // A hand pan scrolls whatever is on the stage.
-    const unregister = registerActionHandler(action => {
+    // A hand pan over the stage scrolls whatever is on it, and a zoom over it is
+    // swallowed (the stage has no zoom of its own). Gestures over the backdrop
+    // fall through to the graph, see input route.ts.
+    const unregister = registerActionHandler(withinSurface(() => screen.current, action => {
       if (action.type !== 'pan' || !body.current) return action.type === 'zoom';
       body.current.scrollTop -= action.dy;
       return true;
-    }, PRIORITY.overlay);
+    }), PRIORITY.overlay);
     return () => { release(); window.removeEventListener('keydown', key); unregister(); };
   }, [display]);
   useEffect(() => { if (body.current) body.current.scrollTop = 0; }, [display, index]);

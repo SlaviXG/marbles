@@ -120,6 +120,16 @@ export {
   type PanAction,
 } from "./actions";
 
+export {
+  withinSurface,
+  zoomFromWheel,
+  GestureLatch,
+  GESTURE_GAP_MS,
+  contains,
+  positionOf,
+  type Box,
+} from "./route";
+
 export { setMagnetProvider, type MagnetTarget, type MagnetProvider } from "./magnet";
 
 export {

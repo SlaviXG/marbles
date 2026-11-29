@@ -25,6 +25,11 @@ export interface ZoomAction {
   // small and continuous, so consumers give them more gain, exactly as the
   // browser's own ctrl+wheel convention implies.
   pinch: boolean;
+  // Which continuous gesture this belongs to, when the producer knows (the
+  // two-handed pinch numbers each one). Lets a surface decide once per gesture
+  // whether it is the target (see route.ts). Absent for the wheel, whose
+  // gestures are told apart by a pause instead.
+  gesture?: number;
 }
 
 // Move the content under the pointer, in viewport px. Emitted alongside zoom by
@@ -34,6 +39,12 @@ export interface PanAction {
   type: "pan";
   dx: number;
   dy: number;
+  // Viewport px the gesture is at (the hands' midpoint after this move), so a
+  // pan can be routed to the surface under it like a zoom. Optional: a producer
+  // without a position leaves it out.
+  x?: number;
+  y?: number;
+  gesture?: number;
 }
 
 export type Action = ZoomAction | PanAction;

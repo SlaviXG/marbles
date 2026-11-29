@@ -11,7 +11,7 @@ import { pickPreview } from "./preview";
 import PreviewFrame from "./preview/PreviewFrame";
 import AssetPreview from "./preview/AssetPreview";
 import FileGlyph, { fileExtension, fileTitle } from "./FileGlyph";
-import { registerActionHandler, PRIORITY, steady } from "../input";
+import { registerActionHandler, dispatchAction, withinSurface, zoomFromWheel, PRIORITY, steady } from "../input";
 import { useDragScroll } from "../hooks/useDragScroll";
 import { useDragMove } from "../hooks/useDragMove";
 
@@ -134,15 +134,15 @@ export default function DetailPanel({ disabled = false }: { disabled?: boolean }
     return steady.hold();
   }, [open]);
 
-  // While a note is open it is the surface in front, so it claims both zoom and
-  // pan rather than letting the canvas behind it move: once you have opened
-  // something to read, "closer" means bigger content, not a bigger graph you
-  // cannot see, and dragging means scrolling what you are reading. Zoom is
-  // applied as CSS `zoom` on the content wrapper (see styles.css), the only
-  // option that scales and reflows the way the browser's own zoom does.
+  // While a note is open it claims zoom and pan for gestures that start over
+  // its window: there "closer" means bigger content and dragging means
+  // scrolling what you are reading. A gesture that starts over the dimmed graph
+  // around it falls through and moves the graph (withinSurface, input route.ts).
+  // Zoom is applied as CSS `zoom` on the content wrapper (see styles.css), the
+  // only option that scales and reflows the way the browser's own zoom does.
   useEffect(() => {
     if (!open) return; // closed: never registered, so the graph keeps zoom
-    return registerActionHandler((a) => {
+    return registerActionHandler(withinSurface(() => frameRef.current, (a) => {
       const el = scrollerRef.current;
       if (!el) return false;
       // A two-handed drag over an open note scrolls the note, rather than
@@ -166,7 +166,22 @@ export default function DetailPanel({ disabled = false }: { disabled?: boolean }
       );
       startSmoothing();
       return true;
-    }, PRIORITY.overlay);
+    }), PRIORITY.overlay);
+  }, [open]);
+
+  // The scrim covers the graph, so the graph's own wheel listener never sees a
+  // wheel over it. Forward it into the action chain, where it lands on the
+  // graph (it is outside the window). Native and non-passive so a trackpad
+  // pinch (ctrl+wheel) does not zoom the whole page instead.
+  useEffect(() => {
+    const scrim = scrimRef.current;
+    if (!open || !scrim) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      dispatchAction(zoomFromWheel(e));
+    };
+    scrim.addEventListener("wheel", onWheel, { passive: false });
+    return () => scrim.removeEventListener("wheel", onWheel);
   }, [open]);
 
   // Each note opens at its own default size rather than inheriting the last
