@@ -16,6 +16,7 @@ import MediaStage from "./views/MediaStage";
 import { attentionTracker } from "./attention/AttentionTracker";
 import { disableTabCapture, enableTabCapture } from "./state/screen";
 import VideoWindow from "./views/VideoWindow";
+import GestureSwish from "./views/GestureSwish";
 import { useDisplay } from "./state/display";
 import { REDUCED_MOTION, useHud } from "./state/hud";
 
@@ -74,6 +75,7 @@ export default function App() {
     <MediaStage />
     <VideoWindow />
     <GestureWidget />
+    <GestureSwish />
     <HandCursor />
     {booting && <div className="boot" aria-hidden="true">
       <svg viewBox="0 0 200 200">
