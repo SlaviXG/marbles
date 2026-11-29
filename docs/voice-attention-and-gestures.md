@@ -144,9 +144,13 @@ seconds more per request (roughly 9–15 s in testing).
 | Pinch with both hands | Zoom (hands apart or together) and pan (hands moving together). |
 | **Pinch a slide** | Next slide. The left edge of the slide goes back. |
 
-Close a window with its × button (pinch it, or click). Closing gestures (swish,
-hand-drop, pinch-and-fling) are on the `feature/close-gestures` branch until
-they are tested; see `BRANCHES.md`.
+Close a window with its × button (pinch it, or click), or with an **open-palm
+swish**: rest an open hand (at least three fingers extended) over the window
+until its outline lights (about 220 ms), then sweep sideways, fast and
+straight, across at least 160 px. Only that window closes, video included.
+Pointing with one finger, ordinary reaching, pinches and drags cannot trigger
+it, and each swish is followed by a cooldown. Thresholds are `SWISH` in
+`src/input/palmSwish.ts`.
 
 While a document is open the cursor is steadied a little against hand tremor,
 and not at all during a drag, so what you carry follows your hand exactly.
