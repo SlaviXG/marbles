@@ -161,6 +161,7 @@ export class CursorDriver {
   // starting a drag the instant the zoom ends: the gesture must be fully let go
   // (both hands unpinched) before a press can begin again.
   private zooming = false;
+  private gestureId = 0; // numbers each two-handed gesture, see ZoomAction.gesture
   private lastZoomDist = 0;
   private lastMidX = 0;
   private lastMidY = 0;
@@ -232,6 +233,7 @@ export class CursorDriver {
         this.lastMoveX = NaN;
         this.lastMoveY = NaN;
         this.zooming = true;
+        this.gestureId++;
         this.pressLatch = true;
         this.lastZoomDist = dist;
         this.lastMidX = (primary.x + secondary.x) / 2;
@@ -252,13 +254,14 @@ export class CursorDriver {
             x: midX,
             y: midY,
             pinch: true,
+            gesture: this.gestureId,
           });
           this.lastZoomDist = dist;
         }
         const mdx = midX - this.lastMidX;
         const mdy = midY - this.lastMidY;
         if (Math.hypot(mdx, mdy) >= p.zoomMinDelta) {
-          this.emit({ type: "pan", dx: mdx, dy: mdy });
+          this.emit({ type: "pan", dx: mdx, dy: mdy, x: midX, y: midY, gesture: this.gestureId });
           this.lastMidX = midX;
           this.lastMidY = midY;
         }

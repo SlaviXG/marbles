@@ -103,6 +103,12 @@ describe("CursorDriver", () => {
     const zoom = r.actions.find((a) => a.type === "zoom");
     expect(zoom && zoom.type === "zoom" && zoom.delta).toBeLessThan(0);
     expect(r.actions.some((a) => a.type === "pan")).toBe(true);
+    // Both halves carry a position and one gesture id, so a surface can route
+    // the whole gesture by where it started (route.ts).
+    const pan = r.actions.find((a) => a.type === "pan");
+    expect(pan && pan.type === "pan" && typeof pan.x).toBe("number");
+    expect(new Set(r.actions.map((a) => a.gesture)).size).toBe(1);
+    expect(zoom?.gesture).toBeDefined();
 
     // Second hand lets go while the first stays pinched: that must not start a
     // drag, and its eventual release must not click.

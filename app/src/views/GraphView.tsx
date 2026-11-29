@@ -18,6 +18,7 @@ import {
   steady,
   dispatchAction,
   registerActionHandler,
+  zoomFromWheel,
   setMagnetProvider,
   PRIORITY,
   type Action,
@@ -317,10 +318,7 @@ export default function GraphView({ ambientMotion = true }: { ambientMotion?: bo
   // is in front rather than always the canvas underneath.
   const onWheel = useCallback((e: WheelEvent) => {
     e.preventDefault();
-    let dy = e.deltaY;
-    if (e.deltaMode === 1) dy *= 16; // lines -> px
-    else if (e.deltaMode === 2) dy *= 100; // pages -> px
-    dispatchAction({ type: "zoom", delta: dy, x: e.clientX, y: e.clientY, pinch: e.ctrlKey });
+    dispatchAction(zoomFromWheel(e));
   }, []);
 
   useEffect(() => {

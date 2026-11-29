@@ -3,7 +3,7 @@ import { artifactSelection, presentationLayout, PRESENTATION_ENTER_MS, PRESENTAT
 import { usePresentation, presentationAnchor, agentScreenPoint } from '../state/presentation';
 import { useAgents } from '../state/agents';
 import { useVault } from '../state/store';
-import { steady, registerActionHandler, PRIORITY } from '../input';
+import { steady, registerActionHandler, withinSurface, PRIORITY } from '../input';
 import { useDragScroll } from '../hooks/useDragScroll';
 import { useDragMove } from '../hooks/useDragMove';
 import { SpringValue } from '../motion/SpringValue';
@@ -98,7 +98,8 @@ export default function PresentationStage() {
   }, [!!active]);
   useEffect(() => {
     if (!active || phase === 'returning') return;
-    return registerActionHandler(action => {
+    // Only gestures that start over the screen; the rest reach the graph.
+    return registerActionHandler(withinSurface(() => frame.current, action => {
       const element = reader.current;
       if (!element) return false;
       if (action.type === 'pan') {
@@ -109,7 +110,7 @@ export default function PresentationStage() {
       } else return false;
       smoothing.current = true;
       return true;
-    }, PRIORITY.overlay);
+    }), PRIORITY.overlay);
   }, [!!active, phase]);
   useEffect(() => {
     if (!active) return;
