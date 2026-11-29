@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { SPRINGS, springDisplacement, springProgress, springSettleTime } from "../motion/springs";
+import { SpringValue } from "../motion/SpringValue";
 
 describe("springs (closed-form damped oscillator)", () => {
   it("starts at the initial displacement", () => {
@@ -27,5 +28,27 @@ describe("springs (closed-form damped oscillator)", () => {
     const s = springSettleTime("calm");
     expect(s).toBeGreaterThan(0);
     expect(Number.isFinite(s)).toBe(true);
+  });
+});
+
+describe('SpringValue retargeted every frame (a carried agent)', () => {
+  it('keeps moving on every frame instead of stalling and jumping', () => {
+    let clock = 0;
+    const spy = vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    try {
+      const s = new SpringValue({ zeta: 1, omega: 14 }, 0);
+      const steps: number[] = [];
+      let prev = 0;
+      for (let frame = 1; frame <= 90; frame++) {
+        clock = frame * 1000 / 60;
+        s.setTarget(frame * 4); // the hand carries it 240 px/s
+        s.update();
+        if (frame > 30) steps.push(s.value - prev);
+        prev = s.value;
+      }
+      const mean = steps.reduce((a, b) => a + b, 0) / steps.length;
+      expect(mean).toBeGreaterThan(3); // it keeps up with the hand
+      expect(Math.min(...steps)).toBeGreaterThan(mean * 0.5); // and never stalls
+    } finally { spy.mockRestore(); }
   });
 });

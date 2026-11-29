@@ -28,8 +28,14 @@ export class SpringValue {
     return this.target;
   }
 
-  setTarget(target: number, velocity: number = this.velocity) {
-    if (target === this.target && velocity === this.velocity) return;
+  setTarget(target: number, velocity?: number) {
+    if (target === this.target && (velocity === undefined || velocity === this.velocity)) return;
+    // Bring value and velocity up to now on the current trajectory first.
+    // Otherwise the new trajectory starts from the value at the LAST update
+    // with its clock at now: a target that changes every frame (an agent
+    // being carried) made no progress at all, then jumped when it stopped.
+    this.update();
+    if (velocity === undefined) velocity = this.velocity;
     this.x0 = this.value - target;
     this.v0 = velocity;
     this.velocity = velocity;
