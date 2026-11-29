@@ -8,7 +8,7 @@ New behaviour waits on a feature branch until it passes its test below.
 | `main` | The product: voice, pointing and pinching, agents, windows. | Tested |
 | `feature/spike-guard` | Drops one-frame tracking spikes from the cursor. | **Untested** |
 | `feature/polite-magnet` | The hand cursor leans gently onto buttons. | **Untested** |
-| `feature/close-gestures` | Open-palm swish, hand-drop and pinch-and-fling close windows. | **Untested** |
+| `feature/close-gestures` | Hand-drop and pinch-and-fling close windows. (Its open-palm swish is on `main` since 2026-11-29.) | **Untested** |
 | `extra-fun-feature` | Sling-ring portal Easter egg. | Demo only, not for `main` |
 
 To try a branch: `git switch <branch>`, then from `app/` run `npm run client`
@@ -32,13 +32,19 @@ commit on a new branch and open a PR:
 
 | Feature | Removal commit to revert |
 | --- | --- |
-| Swish, hand-drop, pinch-and-fling | `bfe6f8b` |
 | Sling-ring portal | `ec4c99e` |
 
 ```sh
-git switch -c restore-close-gestures main
-git revert bfe6f8b   # resolve any conflicts with later work, then test
+git switch -c restore-portal main
+git revert ec4c99e   # resolve any conflicts with later work, then test
 ```
+
+Hand-drop and pinch-and-fling cannot simply be reverted any more: the swish
+came back separately (`src/input/palmSwish.ts`, `src/input/closing.ts`), and
+reverting `bfe6f8b` would clash with it. Port the one you want from the code
+as it was before the removal (`git show bfe6f8b^:app/src/input/dismissGesture.ts`
+for hand-drop, `git show bfe6f8b^:app/src/hooks/useDragMove.ts` for fling), the
+same way the swish was brought back in `cf8b8bb`.
 
 `feature/spike-guard` and `feature/polite-magnet` carry new commits, so those
 two merge normally.
@@ -99,10 +105,9 @@ targets; graph nodes feel as before.
 
 ## feature/close-gestures
 
-**Change.** Three ways to close a window without its × button, all from
-`main` before 2026-11-27:
-- Open-palm swish: rest an open palm on a window until its outline lights,
-  then sweep sideways.
+**Change.** Two ways to close a window without its × button, from `main`
+before 2026-11-27 (the third, the open-palm swish, was tested and merged on
+its own on 2026-11-29):
 - Hand-drop: hands leave the bottom of the view at speed; clears the stage.
 - Pinch-and-fling: drag a window by its title bar and let go while moving fast.
 
