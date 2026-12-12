@@ -424,7 +424,10 @@ export default function GraphView({ ambientMotion = true }: { ambientMotion?: bo
       }
       const presenting = holding && node.id === `agent:${current.active?.leadAgentId}`;
       const target = presenting ? dockWorld : { x: node.homeX, y: node.homeY };
-      if (REDUCED_MOTION) { motion.x.jump(target.x); motion.y.jump(target.y); }
+      // An agent being carried follows the hand directly: the cursor is already
+      // smoothed, and a second spring on top made it trail and wobble.
+      const carried = carry.current?.moving && carry.current.id === node.id;
+      if (REDUCED_MOTION || (carried && !presenting)) { motion.x.jump(target.x); motion.y.jump(target.y); }
       else { motion.x.setTarget(target.x); motion.y.setTarget(target.y); motion.x.update(); motion.y.update(); }
       node.x = node.fx = motion.x.value;
       node.y = node.fy = motion.y.value;

@@ -59,6 +59,12 @@ export class SpringValue {
 
   setTarget(target: number, now: number) {
     if (target === this.target) return;
+    // Bring value and velocity up to `now` on the current trajectory first.
+    // Without this the new trajectory starts from the PREVIOUS frame's value
+    // with its clock at `now`, so the frame a new sample arrives makes no
+    // progress at all: at 12-15 samples/s every 4th-5th display frame froze,
+    // a rhythmic judder that showed most while dragging.
+    this.update(now);
     this.x0 = this.value - target;
     this.v0 = this.velocity;
     this.target = target;
