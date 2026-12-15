@@ -102,23 +102,23 @@
 @keyframes caption-in { from { opacity: 0; transform: translateY(6px); filter: blur(5px); } }
 .canvas-app .voice-help { position: absolute; bottom: calc(100% + 4px); width: min(380px, calc(100vw - 32px)); margin: 0; padding: 14px 18px; text-align: center; font-size: .875rem; line-height: 1.5; color: oklch(86% .08 40); background: var(--glass); border: 1px solid oklch(70% .15 30 / .45); border-radius: 10px; }
 
-/* Whether replies are spoken: one glyph in light, mirroring the camera
-   readout on the right. Hover or focus shows the state and the reason. */
-/* Centred on the bottom row, level with the camera readout's label. */
-.speech-status { position: fixed; left: var(--edge-x); bottom: calc(var(--edge-y) + var(--edge-row) / 2 - 22px); z-index: 42; display: grid; place-items: center start; width: 44px; height: 44px; color: var(--muted); opacity: .75; transition: color .4s, opacity .4s; }
-.speech-status svg { transition: filter .4s; }
-.speech-status.cloud { color: var(--teal); }
-.speech-status.cloud svg { filter: drop-shadow(0 0 6px var(--teal)); }
+/* Status glyphs in light, bottom left, mirroring the camera readout on the
+   right: slot 0 (speech) is centred on the bottom row, level with its label;
+   slot 1 (eyes on) stacks above. Hover or focus shows the state and why. */
+.corner-icon { --slot: 0; position: fixed; left: var(--edge-x); bottom: calc(var(--edge-y) + var(--edge-row) / 2 - 22px + var(--slot) * 44px); z-index: 42; display: grid; place-items: center start; width: 44px; height: 44px; color: var(--muted); opacity: .75; transition: color .4s, opacity .4s; animation: fade-in .5s ease backwards; }
+.corner-icon svg { transition: filter .4s; }
+.corner-icon:hover, .corner-icon.open, .corner-icon:focus-visible { opacity: 1; z-index: 43; }
+.canvas-app .corner-icon:focus-visible { outline: none; }
+.corner-icon:focus-visible svg { filter: drop-shadow(0 0 8px currentColor); }
+.speech-status.cloud, .attention-status.looking { color: var(--teal); }
+.speech-status.cloud svg, .attention-status.looking svg { filter: drop-shadow(0 0 6px var(--teal)); }
 .speech-status.browser, .speech-status.text { color: var(--amber); }
-.speech-status:hover, .speech-status.open, .speech-status:focus-visible { opacity: 1; }
-.canvas-app .speech-status:focus-visible { outline: none; }
-.speech-status:focus-visible svg { filter: drop-shadow(0 0 8px currentColor); }
-.speech-status-tip { position: absolute; left: 0; bottom: calc(100% + 4px); width: max-content; max-width: 30ch; pointer-events: none; opacity: 0; transform: translateY(6px); filter: blur(4px); transition: opacity .35s, transform .5s var(--out), filter .35s; }
-.speech-status-tip::before { content: ''; position: absolute; inset: -28px -44px -20px -36px; z-index: -1; background: radial-gradient(ellipse at 40% 55%, oklch(8% .025 248 / .86), oklch(8% .025 248 / .5) 55%, transparent 74%); }
-.speech-status-tip strong { display: block; margin-bottom: 8px; color: currentColor; font: 500 .66rem/1 var(--hud); letter-spacing: .24em; text-transform: uppercase; }
-.speech-status-tip span { display: block; color: var(--muted); font-size: .75rem; line-height: 1.5; }
-.speech-status:hover .speech-status-tip, .speech-status.open .speech-status-tip, .speech-status:focus-visible .speech-status-tip { opacity: 1; transform: none; filter: none; }
-.has-presentation .speech-status { opacity: .4; }
+.corner-icon-tip { position: absolute; left: 0; bottom: calc(100% + 4px); width: max-content; max-width: 30ch; pointer-events: none; opacity: 0; transform: translateY(6px); filter: blur(4px); transition: opacity .35s, transform .5s var(--out), filter .35s; }
+.corner-icon-tip::before { content: ''; position: absolute; inset: -28px -44px -20px -36px; z-index: -1; background: radial-gradient(ellipse at 40% 55%, oklch(8% .025 248 / .86), oklch(8% .025 248 / .5) 55%, transparent 74%); }
+.corner-icon-tip strong { display: block; margin-bottom: 8px; color: currentColor; font: 500 .66rem/1 var(--hud); letter-spacing: .24em; text-transform: uppercase; }
+.corner-icon-tip span { display: block; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.corner-icon:hover .corner-icon-tip, .corner-icon.open .corner-icon-tip, .corner-icon:focus-visible .corner-icon-tip { opacity: 1; transform: none; filter: none; }
+.has-presentation .corner-icon { opacity: .4; }
 
 /* What was said, as subtitles. Only the current exchange, never a log. */
 .voice-subtitles { position: fixed; left: 50%; bottom: 198px; z-index: 41; width: min(780px, calc(100vw - 48px)); transform: translateX(-50%); text-align: center; pointer-events: none; }
@@ -171,9 +171,6 @@
 .gesture-widget.feedback-pinching .gesture-feedback > span, .gesture-widget.feedback-zooming .gesture-feedback > span { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 .gesture-widget.denied .gesture-feedback, .gesture-widget.error .gesture-feedback { color: var(--amber); }
 .gesture-widget.denied .gesture-feedback > span, .gesture-widget.error .gesture-feedback > span { background: var(--amber); }
-.canvas-app .attention-badge { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font: 500 .66rem/1 var(--hud); letter-spacing: .24em; text-transform: uppercase; transition: color .4s; }
-.canvas-app .attention-badge.looking { color: var(--teal); }
-.attention-badge.looking svg { filter: drop-shadow(0 0 6px var(--teal)); }
 .canvas-app .gesture-widget-hint { max-width: 26ch; margin: 0; text-align: right; color: var(--muted); font-size: .75rem; line-height: 1.5; }
 .has-presentation .gesture-visual { display: none !important; }
 @keyframes sweep { from { transform: translateY(-100%); } to { transform: translateY(220%); } }
