@@ -85,13 +85,14 @@ export default function GestureWidget() {
     : status === 'error' ? 'Check your camera, then restart the orb.' : '';
 
   return <aside className={`gesture-widget ${status} feedback-${feedback}${hasHand ? ' has-hand' : ''}`} aria-label="Gesture recognition" title={error ?? undefined}>
-    {/* Bottom-anchored: the label is the last line and never moves; anything
-        extra (eyes, a hint, the camera view) stacks above it. */}
+    {/* Bottom-anchored: eyes, a hint and the label stack above the camera
+        view, which (when shown) is the bottom line. */}
     {(attention === 'looking' || attention === 'away') && <p className={`attention-badge ${attention}`} role="status">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="2.6" /></svg>
       {attention === 'looking' ? 'Eyes on' : 'Looking away'}
     </p>}
     {hint && <p className="gesture-widget-hint">{hint}</p>}
+    <p className="gesture-feedback" role="status" aria-live="polite" aria-atomic="true"><span aria-hidden="true" />{label}</p>
     <div className="gesture-visual" aria-hidden="true">
       <svg className="gesture-hand-guide" viewBox="0 0 80 100" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M24 54V26a5 5 0 0 1 10 0v25-35a5 5 0 0 1 10 0v35-30a5 5 0 0 1 10 0v32-23a5 5 0 0 1 10 0v33c0 17-10 27-24 27-11 0-18-7-23-17L7 54a5 5 0 0 1 8-6l9 12" />
@@ -99,6 +100,5 @@ export default function GestureWidget() {
       <canvas ref={canvasRef} style={{ width: W, height: H }} />
       <i className="holo-corner tl" /><i className="holo-corner tr" /><i className="holo-corner bl" /><i className="holo-corner br" />
     </div>
-    <p className="gesture-feedback" role="status" aria-live="polite" aria-atomic="true"><span aria-hidden="true" />{label}</p>
   </aside>;
 }
