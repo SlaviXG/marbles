@@ -9,6 +9,7 @@ New behaviour waits on a feature branch until it passes its test below.
 | `feature/spike-guard` | Drops one-frame tracking spikes from the cursor. | **Untested** |
 | `feature/polite-magnet` | The hand cursor leans gently onto buttons. | **Untested** |
 | `feature/close-gestures` | Hand-drop and pinch-and-fling close windows. (Its open-palm swish is on `main` since 2026-11-29.) | **Untested** |
+| `feature/voice-fallback` | Replies work with no TTS key: browser voice, else text only; a speech icon bottom left. | **Untested** |
 | `extra-fun-feature` | Sling-ring portal Easter egg. | Demo only, not for `main` |
 
 To try a branch: `git switch <branch>`, then from `app/` run `npm run client`
@@ -119,6 +120,24 @@ hand looks like pointing, and lowering the hands looked like a drop.
   windows): no window closes by accident.
 - 10 deliberate attempts: at least 9 work.
 - Merge only the gestures that pass; drop the others.
+
+## feature/voice-fallback
+
+**Change.** Text is always shown; speech is an extra. Without `ELEVENLABS_API_KEY`
+or `OPENAI_API_KEY`, replies are read by the browser's built-in voice; if
+that is missing or blocked, they are text only. A cloud voice that fails for
+one reply falls back for that reply and is tried again on the next. Errors no
+longer appear in the conversation: a speaker icon in the bottom-left corner
+shows the state, and hovering it says why speech is not connected. The app
+asks `/api/voice/tts-info` at start and on window focus, so a key added to
+`.env` is picked up without a restart. Long replies stay up for reading time.
+
+**Test.**
+- No keys: the icon is amber with one wave; hovering says "Speech (TTS) not
+  connected". A reply is read in the built-in voice and no error bubble shows.
+- With a key: the icon is teal; replies use ElevenLabs or OpenAI as before.
+- Add a key while the app is open, switch away and back: the icon turns teal.
+- Start speaking during a reply: it stops at once, in either voice.
 
 ## extra-fun-feature
 

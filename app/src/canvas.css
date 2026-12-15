@@ -96,6 +96,15 @@
 @keyframes caption-in { from { opacity: 0; transform: translateY(6px); filter: blur(5px); } }
 .canvas-app .voice-help { position: absolute; bottom: calc(100% + 4px); width: min(380px, calc(100vw - 32px)); margin: 0; padding: 14px 18px; text-align: center; font-size: .875rem; line-height: 1.5; color: oklch(86% .08 40); background: var(--glass); border: 1px solid oklch(70% .15 30 / .45); border-radius: 10px; }
 
+/* Whether replies are spoken: one icon, bottom left; details on hover. */
+.speech-status { position: fixed; left: 22px; bottom: 22px; z-index: 41; display: grid; place-items: center; width: 34px; height: 34px; color: var(--muted); background: var(--glass); border: 1px solid var(--border); border-radius: 50%; opacity: .7; transition: opacity .3s, color .3s; }
+.speech-status.cloud { color: var(--teal); }
+.speech-status.browser, .speech-status.text { color: oklch(82% .13 75); }
+.speech-status:hover, .speech-status.open, .speech-status:focus-visible { opacity: 1; }
+.speech-status-tip { position: absolute; left: 0; bottom: calc(100% + 10px); width: max-content; max-width: min(300px, calc(100vw - 44px)); padding: 10px 14px; color: var(--text); background: var(--glass); border: 1px solid var(--border); border-radius: 8px; font-size: .8rem; line-height: 1.45; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s var(--out); pointer-events: none; }
+.speech-status-tip strong { display: block; margin-bottom: 2px; font-weight: 600; }
+.speech-status:hover .speech-status-tip, .speech-status.open .speech-status-tip, .speech-status:focus-visible .speech-status-tip { opacity: 1; transform: none; }
+
 /* What was said, as subtitles. Only the current exchange, never a log. */
 .voice-subtitles { position: fixed; left: 50%; bottom: 198px; z-index: 41; width: min(780px, calc(100vw - 48px)); transform: translateX(-50%); text-align: center; pointer-events: none; }
 .voice-subtitles:has(.subtitle)::before { content: ''; position: absolute; inset: -46px -70px -30px; z-index: -1; background: radial-gradient(ellipse at 50% 55%, oklch(8% .025 248 / .86), oklch(8% .025 248 / .5) 55%, transparent 74%); }
