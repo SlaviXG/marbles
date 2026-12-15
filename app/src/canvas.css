@@ -96,14 +96,22 @@
 @keyframes caption-in { from { opacity: 0; transform: translateY(6px); filter: blur(5px); } }
 .canvas-app .voice-help { position: absolute; bottom: calc(100% + 4px); width: min(380px, calc(100vw - 32px)); margin: 0; padding: 14px 18px; text-align: center; font-size: .875rem; line-height: 1.5; color: oklch(86% .08 40); background: var(--glass); border: 1px solid oklch(70% .15 30 / .45); border-radius: 10px; }
 
-/* Whether replies are spoken: one icon, bottom left; details on hover. */
-.speech-status { position: fixed; left: 22px; bottom: 22px; z-index: 41; display: grid; place-items: center; width: 34px; height: 34px; color: var(--muted); background: var(--glass); border: 1px solid var(--border); border-radius: 50%; opacity: .7; transition: opacity .3s, color .3s; }
+/* Whether replies are spoken: one glyph in light, mirroring the camera
+   readout on the right. Hover or focus shows the state and the reason. */
+.speech-status { position: fixed; left: 40px; bottom: 36px; z-index: 42; display: grid; place-items: center start; width: 44px; height: 44px; color: var(--muted); opacity: .75; transition: color .4s, opacity .4s; }
+.speech-status svg { transition: filter .4s; }
 .speech-status.cloud { color: var(--teal); }
-.speech-status.browser, .speech-status.text { color: oklch(82% .13 75); }
+.speech-status.cloud svg { filter: drop-shadow(0 0 6px var(--teal)); }
+.speech-status.browser, .speech-status.text { color: var(--amber); }
 .speech-status:hover, .speech-status.open, .speech-status:focus-visible { opacity: 1; }
-.speech-status-tip { position: absolute; left: 0; bottom: calc(100% + 10px); width: max-content; max-width: min(300px, calc(100vw - 44px)); padding: 10px 14px; color: var(--text); background: var(--glass); border: 1px solid var(--border); border-radius: 8px; font-size: .8rem; line-height: 1.45; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s var(--out); pointer-events: none; }
-.speech-status-tip strong { display: block; margin-bottom: 2px; font-weight: 600; }
-.speech-status:hover .speech-status-tip, .speech-status.open .speech-status-tip, .speech-status:focus-visible .speech-status-tip { opacity: 1; transform: none; }
+.canvas-app .speech-status:focus-visible { outline: none; }
+.speech-status:focus-visible svg { filter: drop-shadow(0 0 8px currentColor); }
+.speech-status-tip { position: absolute; left: 0; bottom: calc(100% + 4px); width: max-content; max-width: 30ch; pointer-events: none; opacity: 0; transform: translateY(6px); filter: blur(4px); transition: opacity .35s, transform .5s var(--out), filter .35s; }
+.speech-status-tip::before { content: ''; position: absolute; inset: -28px -44px -20px -36px; z-index: -1; background: radial-gradient(ellipse at 40% 55%, oklch(8% .025 248 / .86), oklch(8% .025 248 / .5) 55%, transparent 74%); }
+.speech-status-tip strong { display: block; margin-bottom: 8px; color: currentColor; font: 500 .66rem/1 var(--hud); letter-spacing: .24em; text-transform: uppercase; }
+.speech-status-tip span { display: block; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.speech-status:hover .speech-status-tip, .speech-status.open .speech-status-tip, .speech-status:focus-visible .speech-status-tip { opacity: 1; transform: none; filter: none; }
+.has-presentation .speech-status { opacity: .4; }
 
 /* What was said, as subtitles. Only the current exchange, never a log. */
 .voice-subtitles { position: fixed; left: 50%; bottom: 198px; z-index: 41; width: min(780px, calc(100vw - 48px)); transform: translateX(-50%); text-align: center; pointer-events: none; }
@@ -451,12 +459,13 @@ ul.md-list li.md-task.done::before { background: var(--teal); }
 @media (max-width: 849px) {
   .presentation-header { padding: 16px 70px 14px 18px; gap: 12px; } .presentation-header h2 { font-size: 1.15rem; }
   .presentation-reader { padding: 18px 18px 26px; } .presentation-beam polygon, .presentation-beam path { display: none; }
-  .gesture-widget { right: 22px; bottom: 26px; } .gesture-visual { width: 120px; height: 90px; }
+  .gesture-widget { right: 22px; bottom: 26px; } .gesture-visual { width: 120px; height: 90px; } .speech-status { left: 22px; bottom: 26px; }
   .gesture-hand-guide { top: 8px; height: 72px; width: 58px; }
   .voice-subtitles { bottom: 200px; } .subtitle.assistant p, .subtitle.user + .subtitle.assistant p { font-size: 1.15rem; }
 }
 @media (max-width: 600px) {
   .canvas-header { inset: 28px 30px auto; } .canvas-brand { font-size: .8rem; letter-spacing: .3em; } .canvas-connection time { display: none; }
+  .speech-status { left: 16px; bottom: 16px; }
   .gesture-widget { top: 70px; bottom: auto; right: 30px; } .gesture-visual { width: 96px; height: 72px; } .gesture-hand-guide { display: none; }
   .canvas-app .immersive-root, .canvas-app .immersive-root:has(.asset-preview) { inset: 76px 14px 200px; width: auto; }
   .canvas-app .ph { padding: 22px 64px 14px 20px; } .canvas-app .ibody { padding: 0 20px 24px; }

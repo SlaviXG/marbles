@@ -174,7 +174,7 @@ it('stops the browser voice when the user starts speaking', async () => {
 
 it('says why speech is not connected', () => {
   expect(speechStatusText({ mode: 'cloud', provider: 'elevenlabs' }).detail).toContain('ElevenLabs');
-  expect(speechStatusText({ mode: 'browser', reason: NO_TTS_KEY })).toEqual({ title: 'Speech (TTS) not connected',
+  expect(speechStatusText({ mode: 'browser', reason: NO_TTS_KEY })).toEqual({ title: 'Speech not connected',
     detail: `${NO_TTS_KEY} Using the browser’s built-in voice. Replies also show as text.` });
   expect(speechStatusText({ mode: 'text', reason: NO_TTS_KEY }).detail).toContain('text only');
 });
