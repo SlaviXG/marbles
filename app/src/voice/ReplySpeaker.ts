@@ -22,6 +22,7 @@ export type SpeechStatus = { mode: SpeechMode; provider?: string; reason?: strin
 type SpeakerEvents = { active: (value: boolean) => void; status?: (status: SpeechStatus) => void };
 
 export const NO_TTS_KEY = 'No TTS key on the server (ELEVENLABS_API_KEY or OPENAI_API_KEY).';
+export const TTS_OFF = 'Cloud speech is turned off (MARBLES_TTS=off).';
 const hasBrowserVoice = () => typeof globalThis.speechSynthesis !== 'undefined' && typeof globalThis.SpeechSynthesisUtterance !== 'undefined';
 class NoTtsKey extends Error { constructor() { super(NO_TTS_KEY); } }
 
@@ -46,6 +47,7 @@ export class ReplySpeaker {
   private provider?: string;
   private local = false;
   private last?: string;
+  private why = NO_TTS_KEY;
 
   constructor(private events: SpeakerEvents) {}
 
@@ -58,9 +60,10 @@ export class ReplySpeaker {
       const info = await response.json();
       this.provider = info?.provider && info.provider !== 'none' ? String(info.provider) : undefined;
       this.cloud = !!this.provider;
+      this.why = info?.off ? TTS_OFF : NO_TTS_KEY;
     } catch { this.cloud = undefined; this.provider = undefined; }
     if (this.disposed) return;
-    if (this.cloud === false) this.report(hasBrowserVoice() ? { mode: 'browser', reason: NO_TTS_KEY } : { mode: 'text', reason: NO_TTS_KEY });
+    if (this.cloud === false) this.report(hasBrowserVoice() ? { mode: 'browser', reason: this.why } : { mode: 'text', reason: this.why });
     else if (this.cloud) this.report({ mode: 'cloud', provider: this.provider });
     else this.report(hasBrowserVoice() ? { mode: 'browser', reason: 'Could not reach the speech server.' } : { mode: 'text', reason: 'Could not reach the speech server.' });
   }
@@ -121,10 +124,10 @@ export class ReplySpeaker {
         } catch (error) {
           if (!live()) return;
           if (error instanceof NoTtsKey) this.cloud = false;
-          reason = error instanceof Error ? error.message : 'Speech playback failed.';
+          reason = error instanceof NoTtsKey ? this.why : error instanceof Error ? error.message : 'Speech playback failed.';
           this.release();
         }
-      } else reason = NO_TTS_KEY;
+      } else reason = this.why;
       clearTimeout(timer);
       try {
         if (hasBrowserVoice()) this.report({ mode: 'browser', reason });

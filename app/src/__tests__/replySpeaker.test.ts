@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { NO_TTS_KEY, ReplySpeaker } from '../voice/ReplySpeaker';
+import { NO_TTS_KEY, TTS_OFF, ReplySpeaker } from '../voice/ReplySpeaker';
 import { messageLifetime, MESSAGE_LIFETIME } from '../voice/messages';
 import { speechStatusText } from '../views/SpeechStatusIcon';
 
@@ -182,4 +182,13 @@ it('says why speech is not connected', () => {
 it('keeps long replies up for reading time', () => {
   expect(messageLifetime('Done.')).toBe(MESSAGE_LIFETIME);
   expect(messageLifetime('x'.repeat(600))).toBeGreaterThan(30_000);
+});
+
+it('says when cloud speech was turned off rather than missing', async () => {
+  const { speaker, fetchApi, status } = setup();
+  browserVoice();
+  fetchApi.mockImplementation(async () => ({ ok: true, json: async () => ({ provider: 'none', off: true }) }) as any);
+  await speaker.refresh();
+  expect(status).toHaveBeenLastCalledWith({ mode: 'browser', reason: TTS_OFF });
+  speaker.dispose();
 });
