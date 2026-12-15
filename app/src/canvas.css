@@ -14,6 +14,12 @@
   --amber: oklch(84% .14 72);
   --hud: "DIN Alternate", "Bahnschrift", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
   --out: cubic-bezier(.16, 1, .3, 1);
+  /* One margin for all four corners. The top row (logo, status) is --edge-row
+     tall at --edge-y from the top; the bottom corners centre their line on a
+     row of the same height at the same distance from the bottom. */
+  --edge-x: 42px;
+  --edge-y: 34px;
+  --edge-row: 30px;
   color: var(--text); font-size: 16px; line-height: 1.55;
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -60,7 +66,7 @@
 .voice-armed .hud-frame .br, .voice-listening .hud-frame .br { transform: translate(-6px, -6px); }
 .voice-error .hud-frame i { border-color: oklch(72% .18 28 / .8); }
 
-.canvas-header { position: absolute; inset: 34px 42px auto; z-index: 42; display: flex; align-items: center; justify-content: space-between; gap: 24px; pointer-events: none; transition: opacity .5s; }
+.canvas-header { position: absolute; inset: var(--edge-y) var(--edge-x) auto; z-index: 42; display: flex; align-items: center; justify-content: space-between; gap: 24px; pointer-events: none; transition: opacity .5s; }
 .canvas-brand { display: flex; gap: 13px; align-items: center; font: 500 .92rem/1 var(--hud); letter-spacing: .42em; text-transform: uppercase; color: var(--text); }
 .brand-mark { width: 30px; height: 30px; fill: none; stroke: var(--teal); stroke-width: 1.2; overflow: visible; filter: drop-shadow(0 0 6px oklch(80% .13 208 / .55)); }
 .brand-ring { stroke-dasharray: 20 6.7; stroke-width: 1.6; transform-origin: 20px 20px; animation: spin 14s linear infinite; }
@@ -98,9 +104,8 @@
 
 /* Whether replies are spoken: one glyph in light, mirroring the camera
    readout on the right. Hover or focus shows the state and the reason. */
-/* Centred on the camera readout's label line (".66rem/1" at bottom 36px), so the
-   two corners sit at the same height. */
-.speech-status { --line: 36px; position: fixed; left: 40px; bottom: calc(var(--line) + .33rem - 22px); z-index: 42; display: grid; place-items: center start; width: 44px; height: 44px; color: var(--muted); opacity: .75; transition: color .4s, opacity .4s; }
+/* Centred on the bottom row, level with the camera readout's label. */
+.speech-status { position: fixed; left: var(--edge-x); bottom: calc(var(--edge-y) + var(--edge-row) / 2 - 22px); z-index: 42; display: grid; place-items: center start; width: 44px; height: 44px; color: var(--muted); opacity: .75; transition: color .4s, opacity .4s; }
 .speech-status svg { transition: filter .4s; }
 .speech-status.cloud { color: var(--teal); }
 .speech-status.cloud svg { filter: drop-shadow(0 0 6px var(--teal)); }
@@ -148,7 +153,7 @@
 @keyframes ripple { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(2.4); } }
 
 /* Camera feedback: the hand, drawn in light. Collapses to one word when idle. */
-.gesture-widget { position: fixed; right: 40px; bottom: 36px; z-index: 42; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.gesture-widget { position: fixed; right: var(--edge-x); bottom: calc(var(--edge-y) + var(--edge-row) / 2 - .33rem); /* label line (.66rem) centred on the bottom row */ z-index: 42; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .gesture-visual { position: relative; display: none; width: 168px; height: 126px; overflow: hidden; border-radius: 4px; background: linear-gradient(oklch(70% .08 215 / .07) 1px, transparent 1px), linear-gradient(90deg, oklch(70% .08 215 / .07) 1px, transparent 1px), oklch(16% .04 238 / .72); background-size: 21px 21px, 21px 21px, auto; animation: holo-in .6s var(--out) both; }
 .gesture-widget.starting .gesture-visual, .gesture-widget.tracking .gesture-visual { display: block; }
 .gesture-visual::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 46%; background: linear-gradient(transparent, oklch(85% .12 205 / .16)); border-bottom: 1px solid oklch(88% .1 205 / .5); animation: sweep 2.6s linear infinite; }
@@ -461,14 +466,13 @@ ul.md-list li.md-task.done::before { background: var(--teal); }
 @media (max-width: 849px) {
   .presentation-header { padding: 16px 70px 14px 18px; gap: 12px; } .presentation-header h2 { font-size: 1.15rem; }
   .presentation-reader { padding: 18px 18px 26px; } .presentation-beam polygon, .presentation-beam path { display: none; }
-  .gesture-widget { right: 22px; bottom: 26px; } .gesture-visual { width: 120px; height: 90px; } .speech-status { --line: 26px; left: 22px; }
+  .gesture-visual { width: 120px; height: 90px; }
   .gesture-hand-guide { top: 8px; height: 72px; width: 58px; }
   .voice-subtitles { bottom: 200px; } .subtitle.assistant p, .subtitle.user + .subtitle.assistant p { font-size: 1.15rem; }
 }
 @media (max-width: 600px) {
-  .canvas-header { inset: 28px 30px auto; } .canvas-brand { font-size: .8rem; letter-spacing: .3em; } .canvas-connection time { display: none; }
-  .speech-status { --line: 16px; left: 16px; }
-  .gesture-widget { top: 70px; bottom: auto; right: 30px; } .gesture-visual { width: 96px; height: 72px; } .gesture-hand-guide { display: none; }
+  .canvas-app { --edge-x: 30px; --edge-y: 28px; } .canvas-brand { font-size: .8rem; letter-spacing: .3em; } .canvas-connection time { display: none; }
+  .gesture-widget { top: 70px; bottom: auto; } .gesture-visual { width: 96px; height: 72px; } .gesture-hand-guide { display: none; }
   .canvas-app .immersive-root, .canvas-app .immersive-root:has(.asset-preview) { inset: 76px 14px 200px; width: auto; }
   .canvas-app .ph { padding: 22px 64px 14px 20px; } .canvas-app .ibody { padding: 0 20px 24px; }
 }
