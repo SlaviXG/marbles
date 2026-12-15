@@ -98,7 +98,9 @@
 
 /* Whether replies are spoken: one glyph in light, mirroring the camera
    readout on the right. Hover or focus shows the state and the reason. */
-.speech-status { position: fixed; left: 40px; bottom: 36px; z-index: 42; display: grid; place-items: center start; width: 44px; height: 44px; color: var(--muted); opacity: .75; transition: color .4s, opacity .4s; }
+/* Centred on the camera readout's label line (".66rem/1" at bottom 36px), so the
+   two corners sit at the same height. */
+.speech-status { --line: 36px; position: fixed; left: 40px; bottom: calc(var(--line) + .33rem - 22px); z-index: 42; display: grid; place-items: center start; width: 44px; height: 44px; color: var(--muted); opacity: .75; transition: color .4s, opacity .4s; }
 .speech-status svg { transition: filter .4s; }
 .speech-status.cloud { color: var(--teal); }
 .speech-status.cloud svg { filter: drop-shadow(0 0 6px var(--teal)); }
@@ -459,13 +461,13 @@ ul.md-list li.md-task.done::before { background: var(--teal); }
 @media (max-width: 849px) {
   .presentation-header { padding: 16px 70px 14px 18px; gap: 12px; } .presentation-header h2 { font-size: 1.15rem; }
   .presentation-reader { padding: 18px 18px 26px; } .presentation-beam polygon, .presentation-beam path { display: none; }
-  .gesture-widget { right: 22px; bottom: 26px; } .gesture-visual { width: 120px; height: 90px; } .speech-status { left: 22px; bottom: 26px; }
+  .gesture-widget { right: 22px; bottom: 26px; } .gesture-visual { width: 120px; height: 90px; } .speech-status { --line: 26px; left: 22px; }
   .gesture-hand-guide { top: 8px; height: 72px; width: 58px; }
   .voice-subtitles { bottom: 200px; } .subtitle.assistant p, .subtitle.user + .subtitle.assistant p { font-size: 1.15rem; }
 }
 @media (max-width: 600px) {
   .canvas-header { inset: 28px 30px auto; } .canvas-brand { font-size: .8rem; letter-spacing: .3em; } .canvas-connection time { display: none; }
-  .speech-status { left: 16px; bottom: 16px; }
+  .speech-status { --line: 16px; left: 16px; }
   .gesture-widget { top: 70px; bottom: auto; right: 30px; } .gesture-visual { width: 96px; height: 72px; } .gesture-hand-guide { display: none; }
   .canvas-app .immersive-root, .canvas-app .immersive-root:has(.asset-preview) { inset: 76px 14px 200px; width: auto; }
   .canvas-app .ph { padding: 22px 64px 14px 20px; } .canvas-app .ibody { padding: 0 20px 24px; }
