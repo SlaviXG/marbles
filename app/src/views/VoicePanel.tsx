@@ -5,7 +5,8 @@ import { CommandBuffer } from "../voice/CommandBuffer";
 import { refreshAgents, refreshTasks, refreshSwarms, useAgents } from "../state/agents";
 import VoiceConversation from "./VoiceConversation";
 import { upsertMessage, type VoiceMessage, type VoiceRequest } from "../voice/messages";
-import { ReplySpeaker } from '../voice/ReplySpeaker';
+import { ReplySpeaker, type SpeechStatus } from '../voice/ReplySpeaker';
+import SpeechStatusIcon from './SpeechStatusIcon';
 import { withoutWakePhrase } from '../voice/wakePhrase';
 import { canvasCommand } from '../voice/canvasCommand';
 import { mediaCommand, slideCommand } from '../voice/mediaCommand';
@@ -33,6 +34,7 @@ export default function VoicePanel({ onActivate, onDeactivate }: { onActivate?: 
   const speaker = useRef<ReplySpeaker>();
   const [voiceReplies] = useState(true);
   const [replyPlaying, setReplyPlaying] = useState(false);
+  const [speech, setSpeech] = useState<SpeechStatus>();
   const [wakePulse, setWakePulse] = useState(false);
   const pulseTimer = useRef<ReturnType<typeof setTimeout>>();
   const commands = useRef<CommandBuffer>();
@@ -72,10 +74,15 @@ export default function VoicePanel({ onActivate, onDeactivate }: { onActivate?: 
     mounted.current = true;
     speaker.current = new ReplySpeaker({
       active: playing => { setReplyPlaying(playing); session.current?.setReplyPlaying(playing); },
-      error: text => message({ id: 'speech-error', role: 'assistant', text }),
+      status: setSpeech,
     });
     speaker.current.setEnabled(voiceReplies);
-    return () => { mounted.current = false; clearTimeout(pulseTimer.current); commands.current?.dispose(); session.current?.dispose(); speaker.current?.dispose(); onDeactivate?.(); };
+    // Which voice the server has; checked again on focus, so a key added to
+    // .env while the app is open is picked up.
+    const check = () => { void speaker.current?.refresh(); };
+    check();
+    window.addEventListener('focus', check);
+    return () => { window.removeEventListener('focus', check); mounted.current = false; clearTimeout(pulseTimer.current); commands.current?.dispose(); session.current?.dispose(); speaker.current?.dispose(); onDeactivate?.(); };
   }, []);
   useEffect(() => {
     let alive = true, revision = 0;
@@ -148,7 +155,7 @@ export default function VoicePanel({ onActivate, onDeactivate }: { onActivate?: 
     if (item.role === 'assistant' && item.id !== 'thinking') { clearTimeout(thinkingTimer.current); setMessages(current => current.filter(entry => entry.id !== 'thinking')); }
     const time = Date.now();
     setMessages(current => upsertMessage(current, item, time));
-    if (item.role === 'assistant' && !item.pending && item.id !== 'speech-error') speaker.current?.enqueue(item.id, item.text);
+    if (item.role === 'assistant' && !item.pending) speaker.current?.enqueue(item.id, item.text);
   }
   function cancelLook() {
     startupLook.current.cancel(); watchingForLook.current = false; setLookWaiting(false);
@@ -328,6 +335,7 @@ export default function VoicePanel({ onActivate, onDeactivate }: { onActivate?: 
   return (
     <>
     <VoiceConversation messages={messages} retry={enqueue} />
+    {speech && <SpeechStatusIcon status={speech} />}
     <section className={`voice-dock ${status}${replyPlaying ? ' reply-speaking' : ''}${wakePulse ? ' wake-detected' : ''}`} aria-label="Voice control">
       <button type="button" className="voice-marble" disabled={status === "stopping"}
         aria-label={active ? "Pause voice and hand control" : "Enable voice and hand control"}

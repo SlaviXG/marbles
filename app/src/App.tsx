@@ -11,6 +11,7 @@ import VoicePanel from "./views/VoicePanel";
 import PresentationStage from "./views/PresentationStage";
 import { usePresentations } from "./hooks/usePresentations";
 import { usePresentation } from "./state/presentation";
+import AttentionIcon from './views/AttentionIcon';
 import GestureWidget from "./views/GestureWidget";
 import MediaStage from "./views/MediaStage";
 import { attentionTracker } from "./attention/AttentionTracker";
@@ -75,6 +76,7 @@ export default function App() {
     <MediaStage />
     <VideoWindow />
     <GestureWidget />
+    <AttentionIcon />
     <GestureSwish />
     <HandCursor />
     {booting && <div className="boot" aria-hidden="true">

@@ -14,6 +14,12 @@
   --amber: oklch(84% .14 72);
   --hud: "DIN Alternate", "Bahnschrift", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
   --out: cubic-bezier(.16, 1, .3, 1);
+  /* One margin for all four corners. The top row (logo, status) is --edge-row
+     tall at --edge-y from the top; the bottom corners centre their line on a
+     row of the same height at the same distance from the bottom. */
+  --edge-x: 42px;
+  --edge-y: 34px;
+  --edge-row: 30px;
   color: var(--text); font-size: 16px; line-height: 1.55;
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -60,7 +66,7 @@
 .voice-armed .hud-frame .br, .voice-listening .hud-frame .br { transform: translate(-6px, -6px); }
 .voice-error .hud-frame i { border-color: oklch(72% .18 28 / .8); }
 
-.canvas-header { position: absolute; inset: 34px 42px auto; z-index: 42; display: flex; align-items: center; justify-content: space-between; gap: 24px; pointer-events: none; transition: opacity .5s; }
+.canvas-header { position: absolute; inset: var(--edge-y) var(--edge-x) auto; z-index: 42; display: flex; align-items: center; justify-content: space-between; gap: 24px; pointer-events: none; transition: opacity .5s; }
 .canvas-brand { display: flex; gap: 13px; align-items: center; font: 500 .92rem/1 var(--hud); letter-spacing: .42em; text-transform: uppercase; color: var(--text); }
 .brand-mark { width: 30px; height: 30px; fill: none; stroke: var(--teal); stroke-width: 1.2; overflow: visible; filter: drop-shadow(0 0 6px oklch(80% .13 208 / .55)); }
 .brand-ring { stroke-dasharray: 20 6.7; stroke-width: 1.6; transform-origin: 20px 20px; animation: spin 14s linear infinite; }
@@ -96,6 +102,24 @@
 @keyframes caption-in { from { opacity: 0; transform: translateY(6px); filter: blur(5px); } }
 .canvas-app .voice-help { position: absolute; bottom: calc(100% + 4px); width: min(380px, calc(100vw - 32px)); margin: 0; padding: 14px 18px; text-align: center; font-size: .875rem; line-height: 1.5; color: oklch(86% .08 40); background: var(--glass); border: 1px solid oklch(70% .15 30 / .45); border-radius: 10px; }
 
+/* Status glyphs in light, bottom left, mirroring the camera readout on the
+   right: slot 0 (speech) is centred on the bottom row, level with its label;
+   slot 1 (eyes on) stacks above. Hover or focus shows the state and why. */
+.corner-icon { --slot: 0; position: fixed; left: var(--edge-x); bottom: calc(var(--edge-y) + var(--edge-row) / 2 - 22px + var(--slot) * 44px); z-index: 42; display: grid; place-items: center start; width: 44px; height: 44px; color: var(--muted); opacity: .75; transition: color .4s, opacity .4s; animation: fade-in .5s ease backwards; }
+.corner-icon svg { transition: filter .4s; }
+.corner-icon:hover, .corner-icon.open, .corner-icon:focus-visible { opacity: 1; z-index: 43; }
+.canvas-app .corner-icon:focus-visible { outline: none; }
+.corner-icon:focus-visible svg { filter: drop-shadow(0 0 8px currentColor); }
+.speech-status.cloud, .attention-status.looking { color: var(--teal); }
+.speech-status.cloud svg, .attention-status.looking svg { filter: drop-shadow(0 0 6px var(--teal)); }
+.speech-status.browser, .speech-status.text { color: var(--amber); }
+.corner-icon-tip { position: absolute; left: 0; bottom: calc(100% + 4px); width: max-content; max-width: 30ch; pointer-events: none; opacity: 0; transform: translateY(6px); filter: blur(4px); transition: opacity .35s, transform .5s var(--out), filter .35s; }
+.corner-icon-tip::before { content: ''; position: absolute; inset: -28px -44px -20px -36px; z-index: -1; background: radial-gradient(ellipse at 40% 55%, oklch(8% .025 248 / .86), oklch(8% .025 248 / .5) 55%, transparent 74%); }
+.corner-icon-tip strong { display: block; margin-bottom: 8px; color: currentColor; font: 500 .66rem/1 var(--hud); letter-spacing: .24em; text-transform: uppercase; }
+.corner-icon-tip span { display: block; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.corner-icon:hover .corner-icon-tip, .corner-icon.open .corner-icon-tip, .corner-icon:focus-visible .corner-icon-tip { opacity: 1; transform: none; filter: none; }
+.has-presentation .corner-icon { opacity: .4; }
+
 /* What was said, as subtitles. Only the current exchange, never a log. */
 .voice-subtitles { position: fixed; left: 50%; bottom: 198px; z-index: 41; width: min(780px, calc(100vw - 48px)); transform: translateX(-50%); text-align: center; pointer-events: none; }
 .voice-subtitles:has(.subtitle)::before { content: ''; position: absolute; inset: -46px -70px -30px; z-index: -1; background: radial-gradient(ellipse at 50% 55%, oklch(8% .025 248 / .86), oklch(8% .025 248 / .5) 55%, transparent 74%); }
@@ -129,7 +153,7 @@
 @keyframes ripple { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(2.4); } }
 
 /* Camera feedback: the hand, drawn in light. Collapses to one word when idle. */
-.gesture-widget { position: fixed; right: 40px; bottom: 36px; z-index: 42; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.gesture-widget { position: fixed; right: var(--edge-x); bottom: calc(var(--edge-y) + var(--edge-row) / 2 - .33rem); /* label line (.66rem) centred on the bottom row */ z-index: 42; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .gesture-visual { position: relative; display: none; width: 168px; height: 126px; overflow: hidden; border-radius: 4px; background: linear-gradient(oklch(70% .08 215 / .07) 1px, transparent 1px), linear-gradient(90deg, oklch(70% .08 215 / .07) 1px, transparent 1px), oklch(16% .04 238 / .72); background-size: 21px 21px, 21px 21px, auto; animation: holo-in .6s var(--out) both; }
 .gesture-widget.starting .gesture-visual, .gesture-widget.tracking .gesture-visual { display: block; }
 .gesture-visual::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 46%; background: linear-gradient(transparent, oklch(85% .12 205 / .16)); border-bottom: 1px solid oklch(88% .1 205 / .5); animation: sweep 2.6s linear infinite; }
@@ -147,9 +171,6 @@
 .gesture-widget.feedback-pinching .gesture-feedback > span, .gesture-widget.feedback-zooming .gesture-feedback > span { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 .gesture-widget.denied .gesture-feedback, .gesture-widget.error .gesture-feedback { color: var(--amber); }
 .gesture-widget.denied .gesture-feedback > span, .gesture-widget.error .gesture-feedback > span { background: var(--amber); }
-.canvas-app .attention-badge { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font: 500 .66rem/1 var(--hud); letter-spacing: .24em; text-transform: uppercase; transition: color .4s; }
-.canvas-app .attention-badge.looking { color: var(--teal); }
-.attention-badge.looking svg { filter: drop-shadow(0 0 6px var(--teal)); }
 .canvas-app .gesture-widget-hint { max-width: 26ch; margin: 0; text-align: right; color: var(--muted); font-size: .75rem; line-height: 1.5; }
 .has-presentation .gesture-visual { display: none !important; }
 @keyframes sweep { from { transform: translateY(-100%); } to { transform: translateY(220%); } }
@@ -442,13 +463,13 @@ ul.md-list li.md-task.done::before { background: var(--teal); }
 @media (max-width: 849px) {
   .presentation-header { padding: 16px 70px 14px 18px; gap: 12px; } .presentation-header h2 { font-size: 1.15rem; }
   .presentation-reader { padding: 18px 18px 26px; } .presentation-beam polygon, .presentation-beam path { display: none; }
-  .gesture-widget { right: 22px; bottom: 26px; } .gesture-visual { width: 120px; height: 90px; }
+  .gesture-visual { width: 120px; height: 90px; }
   .gesture-hand-guide { top: 8px; height: 72px; width: 58px; }
   .voice-subtitles { bottom: 200px; } .subtitle.assistant p, .subtitle.user + .subtitle.assistant p { font-size: 1.15rem; }
 }
 @media (max-width: 600px) {
-  .canvas-header { inset: 28px 30px auto; } .canvas-brand { font-size: .8rem; letter-spacing: .3em; } .canvas-connection time { display: none; }
-  .gesture-widget { top: 70px; bottom: auto; right: 30px; } .gesture-visual { width: 96px; height: 72px; } .gesture-hand-guide { display: none; }
+  .canvas-app { --edge-x: 30px; --edge-y: 28px; } .canvas-brand { font-size: .8rem; letter-spacing: .3em; } .canvas-connection time { display: none; }
+  .gesture-widget { top: 70px; bottom: auto; } .gesture-visual { width: 96px; height: 72px; } .gesture-hand-guide { display: none; }
   .canvas-app .immersive-root, .canvas-app .immersive-root:has(.asset-preview) { inset: 76px 14px 200px; width: auto; }
   .canvas-app .ph { padding: 22px 64px 14px 20px; } .canvas-app .ibody { padding: 0 20px 24px; }
 }

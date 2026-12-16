@@ -8,11 +8,17 @@ const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 // Keys and voice settings are looked up per request (see env.mjs), so a key
 // added to .env while the server is running starts working straight away.
 const setting = (given, name, fallback) => given ?? (liveEnv(name) || fallback);
+// MARBLES_TTS=off turns cloud speech off even when keys are set (the OpenAI
+// key is still used for transcription). Replies then use the browser voice.
+const ttsOff = options => options.ttsOff ?? /^(off|0|false|no|none)$/i.test(liveEnv('MARBLES_TTS') || '');
+const keys = options => ttsOff(options) ? {} : {
+  elevenLabsApiKey: setting(options.elevenLabsApiKey, 'ELEVENLABS_API_KEY'),
+  apiKey: setting(options.apiKey, 'OPENAI_API_KEY'),
+};
 
 export function ttsInfo(options = {}) {
-  const elevenLabsApiKey = setting(options.elevenLabsApiKey, 'ELEVENLABS_API_KEY');
-  const apiKey = setting(options.apiKey, 'OPENAI_API_KEY');
-  return { provider: elevenLabsApiKey ? 'elevenlabs' : apiKey ? 'openai' : 'none',
+  const { elevenLabsApiKey, apiKey } = keys(options);
+  return { provider: elevenLabsApiKey ? 'elevenlabs' : apiKey ? 'openai' : 'none', ...(ttsOff(options) ? { off: true } : {}),
     voiceId: setting(options.voiceId, 'ELEVENLABS_VOICE_ID', DEFAULT_ELEVENLABS_VOICE_ID), model: setting(options.modelId, 'ELEVENLABS_MODEL_ID', DEFAULT_ELEVENLABS_MODEL_ID) };
 }
 
@@ -21,8 +27,7 @@ export function speechHandler(options = {}) {
   let active = 0;
   return async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    const apiKey = setting(options.apiKey, 'OPENAI_API_KEY');
-    const elevenLabsApiKey = setting(options.elevenLabsApiKey, 'ELEVENLABS_API_KEY');
+    const { apiKey, elevenLabsApiKey } = keys(options);
     const voiceId = setting(options.voiceId, 'ELEVENLABS_VOICE_ID', DEFAULT_ELEVENLABS_VOICE_ID);
     const modelId = setting(options.modelId, 'ELEVENLABS_MODEL_ID', DEFAULT_ELEVENLABS_MODEL_ID);
     if (!localVoiceOrigin(req.headers.origin)) return res.status(403).json({ error: 'Speech playback requires a local app origin.' });
@@ -31,8 +36,8 @@ export function speechHandler(options = {}) {
     const voice = req.body?.voice === undefined ? DEFAULT_SPEECH_VOICE : req.body.voice;
     if (!isSpeechVoice(voice)) return res.status(400).json({ error: 'Choose a supported speech voice.' });
     if (!elevenLabsApiKey && !apiKey) {
-      console.log('[tts] provider=openai fallback=no_keys');
-      return res.status(503).json({ error: 'Set ELEVENLABS_API_KEY or OPENAI_API_KEY and restart the server.' });
+      console.log(`[tts] provider=none${ttsOff(options) ? ' MARBLES_TTS=off' : ' fallback=no_keys'}`);
+      return res.status(503).json({ error: ttsOff(options) ? 'Cloud speech is off (MARBLES_TTS=off).' : 'Set ELEVENLABS_API_KEY or OPENAI_API_KEY in .env.' });
     }
     if (active >= 2) return res.status(429).json({ error: 'Speech is busy. Please try again.' });
     active++;

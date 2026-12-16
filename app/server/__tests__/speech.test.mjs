@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
-import { speechHandler } from '../transport/speech.mjs';
+import { speechHandler, ttsInfo } from '../transport/speech.mjs';
 import { elevenLabsTts } from '../transport/ttsProviders.mjs';
 import { createApp } from '../transport/createApp.mjs';
 import { SPEECH_VOICES } from '../../shared/speechVoices.mjs';
@@ -63,6 +63,18 @@ describe('speech synthesis', () => {
     expect(missing.code).toBe(503);
     expect(missing.data.error).toContain('ELEVENLABS_API_KEY');
     expect(fetchApi).not.toHaveBeenCalled();
+  });
+  it('MARBLES_TTS=off turns cloud speech off even with keys set', async () => {
+    const fetchApi = vi.fn();
+    vi.stubEnv('MARBLES_TTS', 'off');
+    expect(ttsInfo({ apiKey: 'k', elevenLabsApiKey: 'e' })).toMatchObject({ provider: 'none', off: true });
+    const res = new Response(); await speechHandler({ apiKey: 'k', elevenLabsApiKey: 'e', fetchApi })(request('test'), res);
+    expect(res.code).toBe(503);
+    expect(res.data.error).toContain('MARBLES_TTS=off');
+    expect(fetchApi).not.toHaveBeenCalled();
+    vi.stubEnv('MARBLES_TTS', 'on');
+    expect(ttsInfo({ apiKey: 'k', elevenLabsApiKey: '' })).toEqual(expect.objectContaining({ provider: 'openai' }));
+    expect(ttsInfo({ apiKey: 'k', elevenLabsApiKey: '' }).off).toBeUndefined();
   });
   it('sanitizes API errors', async () => {
     const res = new Response();
